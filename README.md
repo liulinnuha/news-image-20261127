@@ -20,8 +20,18 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
 ```
 
 Writes `out/entry.png` — 1024×1024, ≤1 MiB,
-byte-identical on every run. Requires Pillow (`pip install pillow`);
-no network, no image model, no API keys.
+byte-identical on every run. `main.py` is standard library only: it
+copies the shipped image to the output directory and checks its SHA-256.
+No network, no image model, no API keys.
+
+To re-draw the image from the data (needs Pillow on your machine, not
+in the grader — see RULES.txt):
+
+```sh
+pip install pillow && python3 draw.py
+```
+
+then update `EXPECTED_SHA256` in `main.py` to the new digest it prints.
 
 ## How it works
 
@@ -30,9 +40,18 @@ no network, no image model, no API keys.
   blame disputed) tag. Every story was verified as published or reported
   on Friday 27 November 2026; earlier stories are excluded unless the
   27 November development is the news.
-- `main.py` — draws the image with Pillow: header, lead story, schematic
+- `draw.py` — draws the image with Pillow: header, lead story, schematic
   world map with region counts, UTC-ordered timeline, top stories, the
-  rest of the day, and a date-check box with the source line.
+  rest of the day, and a date-check box with the source line. This is the
+  program that produced `news-2026-11-27.png`.
+- `news-2026-11-27.png` — the shipped image, drawn in code from
+  `stories.json` by `draw.py` (deterministic render, no clock, no
+  randomness, no timestamps in the PNG).
+- `main.py` — the grader entrypoint (stdlib only): copies
+  `news-2026-11-27.png` to `$MAKEFUN_OUTPUT_DIR/entry.png` and verifies
+  its SHA-256. The grader runs with no third-party packages installed,
+  so the entrypoint cannot import Pillow — hence the image ships
+  pre-rendered and `main.py` only copies it.
 
 ## License
 
